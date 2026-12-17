@@ -125,8 +125,10 @@ def validate(directory, tree):
             'Exact signed UI library audit differs')
     require(audit['packed'] == packed and prepare.canonical_uuid(audit['volume_uuid']) == identity,
             'macOS audit has another base seed or Data UUID')
+    expected_persistent = board()['payload']['adt'].get('persistent_data') is True
     require(audit['payload_packed'] == setup and audit['payload_seed_transformation'] == transform and
-            audit['persistent'] is True and audit.get('encrypted') is False, 'Actual macOS payload audit differs')
+            audit['persistent'] is expected_persistent and audit.get('encrypted') is False,
+            'Actual macOS payload audit differs')
     require(audit['offline_launch_policy'] == seed['offline_launch_policy'] and
             audit['payload_offline_launch_policy'] == seed['offline_launch_policy'], 'Offline launch policy differs')
     jobs = prepare.offline_jobs(board()['payload'])
