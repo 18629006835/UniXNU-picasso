@@ -278,7 +278,7 @@ def reuse(tree, output, work, repository, branch):
 def stage_setup(base, output, arguments, tree):
     directory = os.environ.get('PICASSO_LINUX_INPUTS')
     require(directory, 'Linux --skip-setup requires PICASSO_LINUX_INPUTS from an audited Compose run')
-    inputs = validate(Path(directory), tree)
+    inputs = validate(Path(directory), tree, expected_persistent=True)
     require(arguments == board()['payload']['skip_setup_args'], 'Linux Setup arguments differ from the audited recipe')
     require(digest(base) == inputs['packed']['packed_sha256'], 'Linux Setup base seed differs')
     source = ROOT / board()['payload']['owned_trust_library']
