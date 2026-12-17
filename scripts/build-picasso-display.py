@@ -218,7 +218,6 @@ def build_profile(board):
         device_class=target.DEVICE_CLASS, chip_id=target.CHIP_ID, board_id=target.BOARD_ID).items()),
         'Unsupported display/state userland profile')
     require(board['payload']['adt'].get('packed_data_ramdisk') is True and
-            board['payload']['adt'].get('persistent_data') is True and
             board['payload']['adt'].get('unprotected_developer_data') is True and
             'picasso-aks-state=1' in board['payload']['kernel_args'],
             'State service requires explicit unprotected developer Data policy')
