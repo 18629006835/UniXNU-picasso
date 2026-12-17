@@ -142,10 +142,19 @@ def check(work, tree, output):
     require(type(spec['size_mib']) is int and spec['size_mib'] > 0,
             'payload.size_mib must be a positive integer')
     require(spec['adt'].get('packed_data_ramdisk') is True, 'Packed Data ADT mode required')
-    require(spec['adt'].get('persistent_data') is True and spec['adt'].get('unprotected_developer_data') is True,
+    persistent = spec['adt'].get('persistent_data') is True
+    require(spec['adt'].get('unprotected_developer_data') is True,
             'Require explicit unprotected developer Data')
-    require('sheng-data-persist=2' in spec['kernel_args'] and 'picasso-data-init-blank=1' in spec['kernel_args'],
-            'Missing persistent Data policy')
+    if persistent:
+        require('sheng-data-persist=2' in spec['kernel_args'] and 'picasso-data-init-blank=1' in spec['kernel_args'],
+                'Missing persistent Data policy')
+    else:
+        # Volatile RAM Data keeps the packed seed in memory; requesting the
+        # guarded 20 GiB UFS store would reintroduce the persistent overlay.
+        for argument in ('sheng-data-persist', 'picasso-data-init-blank',
+                         'picasso-data-replace-20g', 'picasso-persist-records'):
+            require(not any(a.split('=')[0] == argument for a in spec['kernel_args']),
+                    'Volatile RAM Data must not request the persistent UFS overlay')
     for argument in spec['kernel_args']:
         require(argument.split('=')[0] not in ('sheng-data-reset', 'sheng-log'),
                 'Reset and legacy unguarded log are forbidden')
@@ -272,8 +281,9 @@ def check(work, tree, output):
     memory_map = nodes['/chosen/memory-map']
     require(memory_map.get('PackedRAMDisk') == bytes(16) and 'RAMDisk' not in memory_map,
             'ADT must use exactly one packed placeholder')
-    require(nodes['/chosen'].get('picasso-unprotected-data') == struct.pack('<I', 1),
-            'ADT does not declare unprotected persistent Data')
+    policy_node = 'picasso-unprotected-data' if persistent else 'ephemeral-storage'
+    require(nodes['/chosen'].get(policy_node) == struct.pack('<I', 1),
+            'ADT does not declare the configured Data policy')
     content = sum(p.stat().st_size for p in extracted.rglob('*') if p.is_file())
     require(content * 100 <= payload.stat().st_size * 95, 'FAT content exceeds 95% budget')
     report = dict(scope='Actual build artifacts; no device execution or peak RAM qualification',
@@ -285,7 +295,7 @@ def check(work, tree, output):
                   offline_launch_policy=policy,
                   payload_packed=payload_packed, payload_seed_transformation=transformation,
                   payload_offline_launch_policy=payload_policy, payload_setup_settings=setup_settings,
-                  persistent=True, encrypted=False, hardware_tested=False)
+                  persistent=persistent, encrypted=False, hardware_tested=False)
     output.write_text(json.dumps(report, indent=2) + '\n')
     return report
 
