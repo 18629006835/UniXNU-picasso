@@ -23,13 +23,14 @@ def main():
     # Data policy moved. Chain the audited recipe compatibility forward so the
     # same retained release can be reused instead of implicitly creating a new seed.
     compat = pin.setdefault('recipe_compatibility', {})
-    previous = compat.get('compatible_recipe_sha256', pin['recipe_sha256'])
     current = inputs.recipe(tree)
+    # The retained release manifest carries the original producer recipe. Keep
+    # that value as the compatibility root and only move the accepted current
+    # recipe forward; the packed Data seed itself is byte-for-byte unchanged.
     compat.update(schema='picasso-seed-recipe-compatibility-v1',
-                  original_recipe_sha256=previous,
+                  original_recipe_sha256=pin['recipe_sha256'],
                   compatible_recipe_sha256=current,
                   reason='Data seed unchanged; ADT Data policy switched to ephemeral RAM storage')
-    pin['recipe_sha256'] = previous
     (inputs.ROOT / 'configs/retained-data-seed.json').write_text(json.dumps(pin, indent=2) + '\n')
     if not inputs.recipe_matches(pin['recipe_sha256'], tree):
         raise ValueError('Retained seed recipe differs; never create a replacement implicitly')
