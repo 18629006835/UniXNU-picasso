@@ -328,7 +328,7 @@ tool = "scripts/make-picasso-adt.py"
 chip_id = "7250"
 # Pass packed nonzero Data pages; persist changed pages in the guarded UFS Data window.
 packed_data_ramdisk = true
-persistent_data = true
+persistent_data = false
 # Explicit unencrypted developer storage; does not claim keybag/password support.
 unprotected_developer_data = true
 # Use the iPhone X identity and phone/2436/3 artwork with the SDR display gamut.
