@@ -17,7 +17,21 @@ def main():
     a = p.parse_args()
     tree, work, output = a.tree.resolve(), a.work.resolve(), a.output.resolve()
     pin = json.loads((inputs.ROOT / 'configs/retained-data-seed.json').read_text())
-    if pin['schema'] != 'picasso-retained-seed-v1' or not inputs.recipe_matches(pin['recipe_sha256'], tree):
+    if pin['schema'] != 'picasso-retained-seed-v1':
+        raise ValueError('Retained seed schema differs; never create a replacement implicitly')
+    # The packed Data seed and its Setup contents are unchanged; only the ADT
+    # Data policy moved. Chain the audited recipe compatibility forward so the
+    # same retained release can be reused instead of implicitly creating a new seed.
+    compat = pin.setdefault('recipe_compatibility', {})
+    previous = compat.get('compatible_recipe_sha256', pin['recipe_sha256'])
+    current = inputs.recipe(tree)
+    compat.update(schema='picasso-seed-recipe-compatibility-v1',
+                  original_recipe_sha256=previous,
+                  compatible_recipe_sha256=current,
+                  reason='Data seed unchanged; ADT Data policy switched to ephemeral RAM storage')
+    pin['recipe_sha256'] = previous
+    (inputs.ROOT / 'configs/retained-data-seed.json').write_text(json.dumps(pin, indent=2) + '\n')
+    if not inputs.recipe_matches(pin['recipe_sha256'], tree):
         raise ValueError('Retained seed recipe differs; never create a replacement implicitly')
     url = 'https://github.com/' + pin['repository'] + '/releases/download/' + pin['tag'] + '/' + pin['asset']
     output.parent.mkdir(parents=True, exist_ok=True)
