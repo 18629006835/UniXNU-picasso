@@ -185,7 +185,7 @@ def check(work, tree, output):
         os_inputs = os.environ.get('PICASSO_LINUX_INPUTS')
         require(os_inputs,
                 'Linux Data verification requires audited Compose inputs')
-        linux_inputs = validate(Path(os_inputs), tree)
+        linux_inputs = validate(Path(os_inputs), tree, expected_persistent=True)
         require(linux_inputs['packed'] == packed and linux_inputs['seed'] == seed,
                 'Linux base seed differs from the audited Compose seed')
         policy = linux_inputs['audit']['offline_launch_policy']
