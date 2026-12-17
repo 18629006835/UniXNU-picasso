@@ -45,7 +45,7 @@ def main():
             raise ValueError('Retained seed release hash/size differs')
         staged = Path(temporary) / 'inputs'
         inputs.extract(archive, staged)
-        checked = inputs.validate(staged, tree)
+        checked = inputs.validate(staged, tree, expected_persistent=True)
         if checked['volume_uuid'] != pin['volume_uuid']:
             raise ValueError('Retained Data UUID differs')
         shutil.copytree(staged, output)
