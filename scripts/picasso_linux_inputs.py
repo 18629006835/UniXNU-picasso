@@ -125,7 +125,8 @@ def validate(directory, tree, expected_persistent=None):
             'Exact signed UI library audit differs')
     require(audit['packed'] == packed and prepare.canonical_uuid(audit['volume_uuid']) == identity,
             'macOS audit has another base seed or Data UUID')
-    if expected_persistent is None:/n        expected_persistent = board()['payload']['adt'].get('persistent_data') is True
+    if expected_persistent is None:
+        expected_persistent = board()['payload']['adt'].get('persistent_data') is True
     require(audit['payload_packed'] == setup and audit['payload_seed_transformation'] == transform and
             audit['persistent'] is expected_persistent and audit.get('encrypted') is False,
             'Actual macOS payload audit differs')
